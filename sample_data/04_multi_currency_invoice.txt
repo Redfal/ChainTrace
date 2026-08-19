@@ -1,0 +1,2 @@
+INVOICE 1002
+Consulting: USD 1,250.00. Translation: EUR 900.00. Amount due: USD 1,250.00 and EUR 900.00.

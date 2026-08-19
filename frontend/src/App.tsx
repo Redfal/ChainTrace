@@ -1,0 +1,16 @@
+import { useEffect, useState } from 'react'
+import { NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Icon } from './components'
+import { DashboardPage } from './pages/DashboardPage'
+import { RunPage } from './pages/RunPage'
+import { TracesPage } from './pages/TracesPage'
+import { TraceDetailPage } from './pages/TraceDetailPage'
+import { EvaluationsPage } from './pages/EvaluationsPage'
+import { RegressionPage } from './pages/RegressionPage'
+import { api } from './api/client'
+
+const nav=[['/','Dashboard','grid'],['/run','Run Pipeline','play'],['/traces','Traces','trace'],['/evaluations','Evaluations','eval'],['/regression','Regression','trend']] as const
+export default function App(){const [apiOnline,setApiOnline]=useState<boolean|null>(null);useEffect(()=>{fetch(`${import.meta.env.VITE_API_BASE_URL||'http://localhost:8000'}/health`).then(r=>setApiOnline(r.ok)).catch(()=>setApiOnline(false))},[]);return <div className="app-shell"><aside className="sidebar"><div className="brand"><div className="brand-mark">CT</div><div><strong>CHAINTRACE</strong><span>AI FAILURE FORENSICS</span></div></div><div className="workspace-label">WORKSPACE <span>/</span> LOCAL</div><nav aria-label="Primary navigation">{nav.map(([to,label,icon])=><NavLink key={to} to={to} end={to==='/'} className={({isActive})=>isActive?'nav-link active':'nav-link'}><Icon name={icon}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-bottom"><div className={`api-dot ${apiOnline?'online':''}`}></div><span>{apiOnline?'System online':apiOnline===false?'API offline':'Checking system'}</span><span className="version">v0.1</span></div></aside><main className="main"><header className="topbar"><div><div className="breadcrumbs">CHAINTRACE <span>/</span> <CurrentLabel/></div><h1><CurrentTitle/></h1></div><div className="topbar-actions"><span className="live-chip"><span className="live-dot"></span> LOCAL ENVIRONMENT</span><NavLink to="/run" className="primary-button"><Icon name="play"/> Run pipeline <span className="button-arrow">↗</span></NavLink></div></header><div className="content"><Routes><Route path="/" element={<DashboardPage/>}/><Route path="/run" element={<RunPage/>}/><Route path="/traces" element={<TracesPage/>}/><Route path="/traces/:traceId" element={<TraceDetailPage/>}/><Route path="/evaluations" element={<EvaluationsPage/>}/><Route path="/regression" element={<RegressionPage/>}/></Routes></div></main></div>}
+function CurrentLabel(){const location=useLocation();return <span>{location.pathname==='/run'?'RUN PIPELINE':location.pathname.startsWith('/traces')?'TRACE EXPLORER':location.pathname.startsWith('/evaluations')?'EVALUATIONS':location.pathname.startsWith('/regression')?'REGRESSION':'OVERVIEW'}</span>}
+function CurrentTitle(){const location=useLocation();return <>{location.pathname==='/run'?'Run a document':location.pathname.startsWith('/traces/')?'Trace detail':location.pathname.startsWith('/traces')?'Trace explorer':location.pathname.startsWith('/evaluations')?'Evaluation cases':location.pathname.startsWith('/regression')?'Regression suite':'Operations overview'}</>}
+export function useRefresh(){const [tick,setTick]=useState(0);return [tick,()=>setTick(x=>x+1)] as const}

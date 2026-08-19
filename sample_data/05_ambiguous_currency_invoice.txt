@@ -1,0 +1,2 @@
+INVOICE 1003
+Service fee 2,000. Tax 300. Amount due 2,300. Currency to be confirmed by the customer.
